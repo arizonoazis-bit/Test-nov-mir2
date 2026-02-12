@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кто ты в Новом мире?</title>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Onest:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0e1a;
+            --bg-card: #151b2e;
+            --accent-a: #00d4ff;
+            --accent-b: #7c3aed;
+            --accent-c: #f59e0b;
+            --accent-d: #10b981;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --border: #1e293b;
+        }
+
+        body {
+            font-family: 'Onest', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(0, 212, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(124, 58, 237, 0.08) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .title {
+            font-family: 'Unbounded', cursive;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .emoji-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .question-card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+            opacity: 0;
+            animation: fadeInUp 0.6s ease forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-a), var(--accent-b), var(--accent-c), var(--accent-d));
+        }
+
+        .question-card:nth-child(even) {
+            animation-delay: 0.1s;
+        }
+
+        .question-number {
+            font-family: 'Unbounded', cursive;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--accent-a);
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option {
+            position: relative;
+        }
+
+        .option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .option label {
+            display: block;
+            padding: 1.25rem 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .option label::before {
+            content: attr(data-letter);
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            text-align: center;
+            line-height: 32px;
+            margin-right: 1rem;
+            font-weight: 700;
+            font-family: 'Unbounded', cursive;
+            font-size: 0.9rem;
+        }
+
+        .option input[type="radio"]:checked + label {
+            border-color: var(--accent-a);
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateX(8px);
+        }
+
+        .option input[type="radio"]:checked + label::before {
+            background: var(--accent-a);
+            color: var(--bg-dark);
+        }
+
+        .option label:hover {
+            border-color: rgba(0, 212, 255, 0.5);
+            transform: translateX(4px);
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            margin: 3rem auto;
+            padding: 1.5rem 3rem;
+            font-family: 'Unbounded', cursive;
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            display: none;
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 3rem;
+            margin-top: 3rem;
+            border: 1px solid var(--border);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-title {
+            font-family: 'Unbounded', cursive;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .result-emoji {
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .result-description {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .result.type-a {
+            border-top: 4px solid var(--accent-a);
+        }
+
+        .result.type-a .result-title {
+            color: var(--accent-a);
+        }
+
+        .result.type-b {
+            border-top: 4px solid var(--accent-b);
+        }
+
+        .result.type-b .result-title {
+            color: var(--accent-b);
+        }
+
+        .result.type-c {
+            border-top: 4px solid var(--accent-c);
+        }
+
+        .result.type-c .result-title {
+            color: var(--accent-c);
+        }
+
+        .result.type-d {
+            border-top: 4px solid var(--accent-d);
+        }
+
+        .result.type-d .result-title {
+            color: var(--accent-d);
+        }
+
+        .reset-btn {
+            display: block;
+            margin: 2rem auto 0;
+            padding: 1rem 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-a);
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem 0.5rem;
+            }
+
+            .question-card {
+                padding: 1.5rem;
+            }
+
+            .question-text {
+                font-size: 1.25rem;
+            }
+
+            .option label {
+                padding: 1rem;
+                font-size: 1rem;
+            }
+
+            .result {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <span class="emoji-icon">🛠</span>
+            <h1 class="title">Кто ты в Новом мире?</h1>
+            <p class="subtitle">Ответь на вопросы и узнай свою роль</p>
+        </div>
+
+        <form id="quizForm">
+            <div class="question-card">
+                <div class="question-number">1️⃣</div>
+                <div class="question-text">Что тебе нравится больше всего?</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q1" value="A" id="q1a" required>
+                        <label for="q1a" data-letter="A">Создавать видео и контент</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q1" value="B" id="q1b">
+                        <label for="q1b" data-letter="B">Придумывать задания и сценарии</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q1" value="C" id="q1c">
+                        <label for="q1c" data-letter="C">Общаться и объединять людей</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q1" value="D" id="q1d">
+                        <label for="q1d" data-letter="D">Строить систему и стратегию</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-number">2️⃣</div>
+                <div class="question-text">В чём твоя сильная сторона?</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q2" value="A" id="q2a" required>
+                        <label for="q2a" data-letter="A">Креатив и визуал</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q2" value="B" id="q2b">
+                        <label for="q2b" data-letter="B">Логика и структура</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q2" value="C" id="q2c">
+                        <label for="q2c" data-letter="C">Харизма и влияние</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q2" value="D" id="q2d">
+                        <label for="q2d" data-letter="D">Аналитика и масштаб</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-number">3️⃣</div>
+                <div class="question-text">Как ты хочешь зарабатывать?</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q3" value="A" id="q3a" required>
+                        <label for="q3a" data-letter="A">Через аудиторию и медиа</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q3" value="B" id="q3b">
+                        <label for="q3b" data-letter="B">Через создание игровых миссий</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q3" value="C" id="q3c">
+                        <label for="q3c" data-letter="C">Через команду</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q3" value="D" id="q3d">
+                        <label for="q3d" data-letter="D">Через систему и проценты с оборота</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-number">4️⃣</div>
+                <div class="question-text">Что тебе ближе?</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q4" value="A" id="q4a" required>
+                        <label for="q4a" data-letter="A">Камера</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q4" value="B" id="q4b">
+                        <label for="q4b" data-letter="B">Документ / сценарий</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q4" value="C" id="q4c">
+                        <label for="q4c" data-letter="C">Люди</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q4" value="D" id="q4d">
+                        <label for="q4d" data-letter="D">Таблицы и стратегия</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-number">5️⃣</div>
+                <div class="question-text">Какой формат работы тебе интересен?</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q5" value="A" id="q5a" required>
+                        <label for="q5a" data-letter="A">Делать ролики и продвигать игру</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q5" value="B" id="q5b">
+                        <label for="q5b" data-letter="B">Создавать уровни и квесты</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q5" value="C" id="q5c">
+                        <label for="q5c" data-letter="C">Вести команду</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q5" value="D" id="q5d">
+                        <label for="q5d" data-letter="D">Строить экономику проекта</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-number">6️⃣</div>
+                <div class="question-text">Если тебе дать 1000 игроков, что ты сделаешь?</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q6" value="A" id="q6a" required>
+                        <label for="q6a" data-letter="A">Запущу контент-движение</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q6" value="B" id="q6b">
+                        <label for="q6b" data-letter="B">Создам серию квестов</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q6" value="C" id="q6c">
+                        <label for="q6c" data-letter="C">Организую сообщество</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q6" value="D" id="q6d">
+                        <label for="q6d" data-letter="D">Построю доходную модель</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-number">7️⃣</div>
+                <div class="question-text">Ты больше:</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q7" value="A" id="q7a" required>
+                        <label for="q7a" data-letter="A">Творец</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q7" value="B" id="q7b">
+                        <label for="q7b" data-letter="B">Сценарист</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q7" value="C" id="q7c">
+                        <label for="q7c" data-letter="C">Лидер</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q7" value="D" id="q7d">
+                        <label for="q7d" data-letter="D">Архитектор</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-number">8️⃣</div>
+                <div class="question-text">Что тебе важнее?</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q8" value="A" id="q8a" required>
+                        <label for="q8a" data-letter="A">Охваты</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q8" value="B" id="q8b">
+                        <label for="q8b" data-letter="B">Игровая глубина</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q8" value="C" id="q8c">
+                        <label for="q8c" data-letter="C">Команда</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q8" value="D" id="q8d">
+                        <label for="q8d" data-letter="D">Масштаб</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-number">9️⃣</div>
+                <div class="question-text">Ты хочешь:</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q9" value="A" id="q9a" required>
+                        <label for="q9a" data-letter="A">Быть медиа-лицом</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q9" value="B" id="q9b">
+                        <label for="q9b" data-letter="B">Создавать миссии</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q9" value="C" id="q9c">
+                        <label for="q9c" data-letter="C">Вести людей</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q9" value="D" id="q9d">
+                        <label for="q9d" data-letter="D">Владеть системой</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-number">🔟</div>
+                <div class="question-text">Твоя цель в игре:</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="q10" value="A" id="q10a" required>
+                        <label for="q10a" data-letter="A">Известность</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q10" value="B" id="q10b">
+                        <label for="q10b" data-letter="B">Интересный продукт</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q10" value="C" id="q10c">
+                        <label for="q10c" data-letter="C">Сильная команда</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q10" value="D" id="q10d">
+                        <label for="q10d" data-letter="D">Пассивный доход</label>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">🔎 Узнать результат</button>
+        </form>
+
+        <div id="result" class="result">
+            <span class="result-emoji"></span>
+            <h2 class="result-title"></h2>
+            <p class="result-description"></p>
+            <button class="reset-btn" onclick="resetQuiz()">Пройти тест снова</button>
+        </div>
+    </div>
+
+    <script>
+        const results = {
+            A: {
+                emoji: '🅰',
+                title: 'Контент-Создатель',
+                description: 'Ты — медиа-двигатель проекта. Твой доход — аудитория, продвижение, реклама, партнёрки.',
+                class: 'type-a'
+            },
+            B: {
+                emoji: '🅱',
+                title: 'Архитектор Квестов',
+                description: 'Ты создаёшь задания, которые меняют жизни. Твой доход — с уровней, миссий и активности игроков.',
+                class: 'type-b'
+            },
+            C: {
+                emoji: '🅲',
+                title: 'Лидер Сообщества',
+                description: 'Ты объединяешь людей. Твой доход — процент с команды и рост структуры.',
+                class: 'type-c'
+            },
+            D: {
+                emoji: '🅳',
+                title: 'Архитектор Системы',
+                description: 'Ты думаешь масштабно. Твой доход — оборот, токены, стратегические уровни.',
+                class: 'type-d'
+            }
+        };
+
+        document.getElementById('quizForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const answers = {
+                A: 0,
+                B: 0,
+                C: 0,
+                D: 0
+            };
+
+            for (let i = 1; i <= 10; i++) {
+                const answer = document.querySelector(`input[name="q${i}"]:checked`);
+                if (answer) {
+                    answers[answer.value]++;
+                }
+            }
+
+            let maxCount = 0;
+            let resultType = 'A';
+            
+            for (const [key, count] of Object.entries(answers)) {
+                if (count > maxCount) {
+                    maxCount = count;
+                    resultType = key;
+                }
+            }
+
+            const result = results[resultType];
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.querySelector('.result-emoji').textContent = result.emoji;
+            resultDiv.querySelector('.result-title').textContent = result.title;
+            resultDiv.querySelector('.result-description').textContent = result.description;
+            
+            resultDiv.className = 'result show ' + result.class;
+            
+            document.getElementById('quizForm').style.display = 'none';
+            
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        function resetQuiz() {
+            document.getElementById('quizForm').reset();
+            document.getElementById('quizForm').style.display = 'block';
+            document.getElementById('result').classList.remove('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
